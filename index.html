@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Full Stack Quiz App</title>
+
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: "Segoe UI", sans-serif;
+        }
+
+        .quiz-card {
+            width: 100%;
+            max-width: 650px;
+            background: #fff;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        .option {
+            padding: 10px;
+            border-radius: 8px;
+            transition: 0.3s;
+        }
+
+        .option:hover {
+            background: #f1f1f1;
+        }
+
+        .btn-custom {
+            min-width: 120px;
+        }
+
+        .progress {
+            height: 8px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-card">
+    <h3 class="text-center text-primary mb-3">Full Stack Development Quiz</h3>
+
+    <div class="progress mb-3">
+        <div class="progress-bar bg-success" id="progressBar"></div>
+    </div>
+
+    <div id="quiz">
+        <h5 id="question"></h5>
+        <div id="options" class="mt-3"></div>
+    </div>
+
+    <div class="d-flex justify-content-between mt-4">
+        <button class="btn btn-outline-secondary btn-custom" id="prev">Previous</button>
+        <button class="btn btn-primary btn-custom" id="next">Next</button>
+    </div>
+
+    <div class="text-center mt-4">
+        <h4 class="text-success" id="result"></h4>
+        <button class="btn btn-danger mt-3 d-none" id="restart">Restart Quiz</button>
+    </div>
+</div>
+
+<script>
+$(document).ready(function () {
+
+    const questions = [
+        {
+            q: "What does HTML stand for?",
+            options: ["Hyper Trainer Marking Language", "Hyper Text Markup Language", "High Text Markup Language", "Hyper Text Marketing Language"],
+            answer: 1
+        },
+        {
+            q: "Which language is used for styling web pages?",
+            options: ["HTML", "Java", "CSS", "Python"],
+            answer: 2
+        },
+        {
+            q: "Which JavaScript library is used for DOM manipulation?",
+            options: ["Angular", "React", "Vue", "jQuery"],
+            answer: 3
+        },
+        {
+            q: "Which of the following is a backend language?",
+            options: ["CSS", "HTML", "Node.js", "Bootstrap"],
+            answer: 2
+        },
+        {
+            q: "Which database is NoSQL?",
+            options: ["MySQL", "PostgreSQL", "MongoDB", "Oracle"],
+            answer: 2
+        },
+        {
+            q: "Which HTTP method is used to fetch data?",
+            options: ["POST", "PUT", "GET", "DELETE"],
+            answer: 2
+        },
+        {
+            q: "Which framework is used for backend with JavaScript?",
+            options: ["Laravel", "Django", "Spring", "Express.js"],
+            answer: 3
+        },
+        {
+            q: "Which tool is used for version control?",
+            options: ["Git", "Docker", "Jenkins", "NPM"],
+            answer: 0
+        },
+        {
+            q: "Which frontend framework is developed by Facebook?",
+            options: ["Vue", "Angular", "React", "Svelte"],
+            answer: 2
+        },
+        {
+            q: "Which protocol is used for secure communication?",
+            options: ["HTTP", "FTP", "SMTP", "HTTPS"],
+            answer: 3
+        }
+    ];
+
+    let current = 0;
+    let selectedAnswers = [];
+
+    function loadQuestion() {
+        $("#quiz").fadeOut(() => {
+            const q = questions[current];
+            $("#question").text(`${current + 1}. ${q.q}`);
+            $("#options").empty();
+
+            $.each(q.options, (i, opt) => {
+                const checked = selectedAnswers[current] === i ? "checked" : "";
+                $("#options").append(`
+                    <div class="form-check option">
+                        <input class="form-check-input" type="radio" name="option" value="${i}" ${checked}>
+                        <label class="form-check-label">${opt}</label>
+                    </div>
+                `);
+            });
+
+            updateProgress();
+            $("#quiz").fadeIn();
+        });
+    }
+
+    function updateProgress() {
+        let percent = ((current + 1) / questions.length) * 100;
+        $("#progressBar").css("width", percent + "%");
+    }
+
+    $("#next").click(() => {
+        const selected = $("input[name='option']:checked").val();
+        if (selected === undefined) {
+            alert("Please select an answer!");
+            return;
+        }
+
+        selectedAnswers[current] = parseInt(selected);
+
+        if (current < questions.length - 1) {
+            current++;
+            loadQuestion();
+        } else {
+            showResult();
+        }
+    });
+
+    $("#prev").click(() => {
+        if (current > 0) {
+            current--;
+            loadQuestion();
+        }
+    });
+
+    function showResult() {
+        let score = 0;
+        questions.forEach((q, i) => {
+            if (selectedAnswers[i] === q.answer) score++;
+        });
+
+        $("#quiz, #prev, #next").hide();
+        $("#result").text(`🎉 You scored ${score} out of ${questions.length}`);
+        $("#restart").removeClass("d-none");
+    }
+
+    $("#restart").click(() => {
+        current = 0;
+        selectedAnswers = [];
+        $("#result").text("");
+        $("#quiz, #prev, #next").show();
+        $("#restart").addClass("d-none");
+        loadQuestion();
+    });
+
+    loadQuestion();
+});
+</script>
+</body>
+</html>
